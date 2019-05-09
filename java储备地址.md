@@ -1,7 +1,7 @@
 http://www.cnblogs.com/fsjohnhuang/p/4094777.html
 https://blog.csdn.net/a724888/article/details/60871077
 
-
+https://linlshare.github.io/2018/12/04/it/java/persistence/JPA/
 
 https://www.cnblogs.com/embraceU/p/9235318.html
 https://www.ibm.com/developerworks/cn/websphere/library/techarticles/1012_zhangt_saml/1012_zhangt_saml.html
