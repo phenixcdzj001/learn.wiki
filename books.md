@@ -11,3 +11,10 @@ Python 黑帽子：黑客与渗透测试编程之道<br/>
 《高效自然语言处理技术发展综述》<br/>
 《自然语言处理中词向量表示算法概述》<br/>
 数据分析数学基础  Mathematical Foundations for Data Analysis   https://mathfordata.github.io/  <br/>
+java localDateTime&mybatis使用:<br/>
+https://blog.csdn.net/ysy950803/article/details/88578892 <br/>
+https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
+大数据实践之路：<br/>
+书单百度网盘链接：https://pan.baidu.com/s/1eAEzdll6pOYOvo278kUDHQ<br/>
+提取码：1111<br/><br/>
+工业级知识图谱：方法与实践<br/>
