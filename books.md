@@ -19,3 +19,4 @@ https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
 书单百度网盘链接：https://pan.baidu.com/s/1eAEzdll6pOYOvo278kUDHQ<br/>
 提取码：1111<br/><br/>
 工业级知识图谱：方法与实践<br/>
+看漫画学Python：有趣、有料、好玩、好用（全彩版）<br/>
