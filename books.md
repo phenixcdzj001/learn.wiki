@@ -20,3 +20,6 @@ https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
 提取码：1111<br/><br/>
 工业级知识图谱：方法与实践<br/>
 看漫画学Python：有趣、有料、好玩、好用（全彩版）<br/>
+编写高质量代码：改善Python程序的91个建议<br/>
+编写高质量代码：改善Java程序的151个建议<br/>
+编写高质量代码：改善JavaScript程序的188个建议<br/>
