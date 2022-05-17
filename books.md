@@ -16,6 +16,8 @@ https://blog.51cto.com/u_15278282/2931888<br/>
 https://blog.csdn.net/ysy950803/article/details/88578892 <br/>
 https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
 大数据实践之路：<br/>
+数学之美（第三版）<br/>
+枕边算法书<br/>
 书单百度网盘链接：https://pan.baidu.com/s/1eAEzdll6pOYOvo278kUDHQ<br/>
 提取码：1111<br/><br/>
 工业级知识图谱：方法与实践<br/>
