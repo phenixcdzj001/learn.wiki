@@ -27,3 +27,23 @@ https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
 编写高质量代码：改善JavaScript程序的188个建议<br/>
 
 https://gitee.com/openharmony;  https://www.openharmony.cn/mainPlay <br/>
+
+大数据高并发Redis一本通 <br/>
+Web漏洞防护 <br/>
+Python渗透测试编程技术 方法与实践<br/>
+软件开发的201个原则<br/>
+Google软件测试之道<br/>
+软件测试的艺术<br/>
+java并发编程实战<br/>
+《软件需求》(作者：Karl E.Wiegers)<br/>
+决策算法（Algorithms for Decision Making） https://algorithmsbook.com/files/dm.pdf <br/>
+大话软件工程——需求分析与软件设计 <br/>
+从程序员到架构师：大数据量、缓存、高并发、微服务、多团队协同等核心场景实战 <br/>
+微服务那些事儿-纪晓峰<br/>
+深入理解分布式系统-唐伟志 <br/>
+高效研发：硅谷研发效能方法与实践<br/>
+HTTPS权威指南:在服务器和Web应用上部署SSL／TLS和PKI<br/>
+Python算法教程<br/>
+Mysql必知必会<br/>
+MySQL是怎样运行的 从根儿上理解MySQL<br/>
+代码随想录<br/>
