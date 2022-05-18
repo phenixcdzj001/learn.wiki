@@ -25,3 +25,5 @@ https://blog.csdn.net/weixin_42313773/article/details/119296638<br/><br/>
 编写高质量代码：改善Python程序的91个建议<br/>
 编写高质量代码：改善Java程序的151个建议<br/>
 编写高质量代码：改善JavaScript程序的188个建议<br/>
+
+https://gitee.com/openharmony;  https://www.openharmony.cn/mainPlay <br/>
