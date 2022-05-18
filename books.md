@@ -2,6 +2,7 @@
 Netty、Redis、Zookeeper高并发实战  尼恩<br/>
 LeetCode Cookbook刷题手册V1.7.0_go<br/>
 Python 黑帽子：黑客与渗透测试编程之道<br/>
+Python灰帽子：黑客与逆向工程师的Python编程之道<br/>
 《架构宝典》中生代技术社区<br/>
 分布式数据库原理架构与实践_李海翔<br/>
 深度强化学习(中文版-彩色压缩) https://deepreinforcementlearningbook.org/<br/>
