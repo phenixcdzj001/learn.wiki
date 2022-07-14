@@ -1,6 +1,6 @@
-[TOC]
 # 读书笔记：Java 8 函数式编程
 
+[TOC]
 ## Lambda表达式
 
 ### Lambda表达式的几种格式
@@ -116,11 +116,11 @@ public interface Function<T,R> {
 }
 ```
 
-a. 请画出该函数接口的图示
++ a. 请画出该函数接口的图示
 
 T --> Function --> R
 
-b. 若要编写一个计算器程序， 你会使用该接口表示什么样的 Lambda 表达式？  
++ b. 若要编写一个计算器程序， 你会使用该接口表示什么样的 Lambda 表达式？  
 
   ```java
   Function<Double, Double> calculator = x -> x + x;
@@ -129,10 +129,10 @@ b. 若要编写一个计算器程序， 你会使用该接口表示什么样的 
   Function<Double, Double> calculator = x -> x / x;
   ```
 
-c. 下列哪些 Lambda 表达式有效实现了 Function<Long,Long> ？
-1). x -> x + 1;             [ok]
-2). (x, y) -> x + 1;
-3). x -> x == 1;
++ c. 下列哪些 Lambda 表达式有效实现了 Function<Long,Long> ？
+  1). x -> x + 1;             [ok]
+  2). (x, y) -> x + 1;
+  3). x -> x == 1;
 
 2. ThreadLocal Lambda 表达式。 Java 有一个 ThreadLocal 类， 作为容器保存了当前线程里局部变量的值。 Java 8 为该类新加了一个工厂方法， 接受一个 Lambda 表达式， 并产生一个新的 ThreadLocal 对象， 而不用使用继承， 语法上更加简洁。
 
@@ -141,12 +141,13 @@ c. 下列哪些 Lambda 表达式有效实现了 Function<Long,Long> ？
 + b. DateFormatter 类是非线程安全的。 使用构造函数创建一个线程安全的 DateFormatter对象， 并输出日期， 如“ 01-Jan-1970”。
 
 3. 类型推断规则。 下面是将 Lambda 表达式作为参数传递给函数的一些例子。 javac 能正确推断出 Lambda 表达式中参数的类型吗？ 换句话说， 程序能编译吗？
-   a. Runnable helloWorld = () -> System.out.println("hello world");
-   b. 使用 Lambda 表达式实现 ActionListener 接口：
+   
++ a. Runnable helloWorld = () -> System.out.println("hello world");
++ b. 使用 Lambda 表达式实现 ActionListener 接口：
    JButton button = new JButton();
    button.addActionListener(event ->
    System.out.println(event.getActionCommand()));
-   c. 以如下方式重载 check 方法后， 还能正确推断出 check(x -> x > 5) 的类型吗？
++ c. 以如下方式重载 check 方法后， 还能正确推断出 check(x -> x > 5) 的类型吗？
    interface IntPred {
    boolean test(Integer value);
    }
