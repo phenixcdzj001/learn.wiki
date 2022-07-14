@@ -142,15 +142,28 @@ T --> Function --> R
 
 3. 类型推断规则。 下面是将 Lambda 表达式作为参数传递给函数的一些例子。 javac 能正确推断出 Lambda 表达式中参数的类型吗？ 换句话说， 程序能编译吗？
    
-+ a. Runnable helloWorld = () -> System.out.println("hello world");
++ a. 
+    ```java
+    Runnable helloWorld = () -> System.out.println("hello world");
+    ```
+   
 + b. 使用 Lambda 表达式实现 ActionListener 接口：
+  
+   ```java
    JButton button = new JButton();
    button.addActionListener(event ->
    System.out.println(event.getActionCommand()));
+   ```
+   
 + c. 以如下方式重载 check 方法后， 还能正确推断出 check(x -> x > 5) 的类型吗？
+  
+   ```java
    interface IntPred {
    boolean test(Integer value);
    }
    boolean check(Predicate<Integer> predicate);
    boolean check(IntPred predicate);  
+   ```
+   
+   
 
