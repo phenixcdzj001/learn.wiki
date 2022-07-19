@@ -138,6 +138,15 @@ T --> Function --> R
 
 + a. 在 Javadoc 或集成开发环境（ IDE） 里找出该方法。
 
+  ```java
+  /**
+   * 当前余额
+   */
+  private ThreadLocal<Integer> balance = ThreadLocal.withInitial(() -> 1000);
+  ```
+
+  
+
 + b. DateFormatter 类是非线程安全的。 使用构造函数创建一个线程安全的 DateFormatter对象， 并输出日期， 如“ 01-Jan-1970”。
 
 3. 类型推断规则。 下面是将 Lambda 表达式作为参数传递给函数的一些例子。 javac 能正确推断出 Lambda 表达式中参数的类型吗？ 换句话说， 程序能编译吗？
@@ -166,4 +175,86 @@ T --> Function --> R
    ```
    
    
+
+## 流
+
+首先，让我们看一个例子：使用for语句计算来自London的艺术家人数
+
+``` java 
+int count = 0;
+for (Artist artist : allArtists) {
+    if (artist.isFrom("London")) {
+    	count++;
+    }
+}
+```
+
+从上述代码可以看出，for语句使用了固定的模板代码：for xxxx {}；这样的方式，代码量多了，同时也不能流畅的表达程序的逻辑。单个for语句可能还好理解，但是多个for嵌套的话，则很难一眼看出程序表达的意思。for语句背后的原理，其实是使用了迭代器iterator。使用Iterator对象来控制整个迭代过程，这就是`外部迭代`。上述的for语句可以修改为iterator的，如下：
+
+``` java
+int count = 0;
+Iterator<Artist> iterator = allArtists.iterator();
+while(iterator.hasNext()) {
+    Artist artist = iterator.next();
+    if(artist.isFrom("London")) {
+        count++;
+    }
+}
+```
+
+
+
+图示外部迭代：
+
+```mermaid
+sequenceDiagram
+    应用代码->>集合代码: hasNext()
+    集合代码-->>应用代码: hasNext
+    应用代码->>集合代码: next()
+    集合代码-->>应用代码: 元素
+```
+
+外部迭代的缺点：很难进行如流一般的抽象操作；本质来讲是一种串行化的操作。
+
+内部迭代需要实现Stream接口，如stream()方法返回的就是一个Stream接口。查找来自London的艺术家数量的功能内部迭代实现如下：
+
+``` java
+long count = allArtists.stream().filter(artist -> artist.isFrom("London")).count();
+```
+
+内部迭代少了for语句那样的模板代码，同时，从抽象上通过filter过滤出需要的数据，使用count进行数量统计。这样的代码，可读性更高，一眼就可以看出程序的逻辑。
+
+图示内部迭代：
+
+``` mermaid
+sequenceDiagram
+    应用代码 ->> + 集合代码 : 构建操作
+    集合代码 ->> 集合代码: 迭代
+    集合代码 -->> - 应用代码 : 结果
+```
+
+Stream 是用函数式编程方式在集合类上进行复杂操作的工具。
+
+为了找出来自伦敦的艺术家， 需要对 Stream 对象进行过滤： filter。 过滤在这里是指“ 只保留通过某项测试的对象”。 测试由一个函数完成， 根据艺术家是否来自伦敦， 该函数返回 true 或者 false。 由于 Stream API 的函数式编程风格， 我们并没有改变集合的内容， 而是描述出 Stream 里的内容。 count() 方法计算给
+定 Stream 里包含多少个对象。  返回的 Stream 对象不是一个新集合， 而是创建新集合的配方。【诡异的翻译】
+
+像filter 这样只描述 Stream， 最终不产生新集合的方法叫作`惰性求值方法`； 而像 count 这样最终会从 Stream 产生值的方法叫作`及早求值方法 `
+
+由于是惰性求值，如下代码，并不会打印出任何信息：
+
+``` java
+allArtists.stream().filter(artist -> {
+    System.out.println(artist.getName());
+    return artist.isFrom("London");
+});
+```
+
+要打印出艺术家姓名，<font color="red">那么需要再加一个终止操作的流：</font>
+
+``` java
+long count = allArtists.stream().filter(artist -> {
+    System.out.println(artist.getName());
+    return artist.isFrom("London");
+}).count();
+```
 
