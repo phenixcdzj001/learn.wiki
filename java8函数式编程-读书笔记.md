@@ -178,6 +178,8 @@ T --> Function --> R
 
 ## 流
 
+### 外部迭代和内部迭代
+
 首先，让我们看一个例子：使用for语句计算来自London的艺术家人数
 
 ``` java 
@@ -238,7 +240,9 @@ Stream 是用函数式编程方式在集合类上进行复杂操作的工具。
 为了找出来自伦敦的艺术家， 需要对 Stream 对象进行过滤： filter。 过滤在这里是指“ 只保留通过某项测试的对象”。 测试由一个函数完成， 根据艺术家是否来自伦敦， 该函数返回 true 或者 false。 由于 Stream API 的函数式编程风格， 我们并没有改变集合的内容， 而是描述出 Stream 里的内容。 count() 方法计算给
 定 Stream 里包含多少个对象。  返回的 Stream 对象不是一个新集合， 而是创建新集合的配方。【诡异的翻译】
 
-像filter 这样只描述 Stream， 最终不产生新集合的方法叫作`惰性求值方法`； 而像 count 这样最终会从 Stream 产生值的方法叫作`及早求值方法 `
+### 实现机制
+
+像filter 这样只描述 Stream， 最终不产生新集合的方法叫作`惰性求值方法`； 而像 count 这样最终会从 Stream 产生值的方法叫作`及早求值方法 `（判断一个操作是惰性求值还是及早求值很简单： 只需看它的返回值。 如果返回值是 Stream，那么是惰性求值； 如果返回值是另一个值或为空， 那么就是及早求值。 ）整个过程和建造者模式有共通之处。 建造者模式使用一系列操作设置属性和配置， 最后调用一个 build 方法， 这时， 对象才被真正创建。  
 
 由于是惰性求值，如下代码，并不会打印出任何信息：
 
@@ -257,4 +261,19 @@ long count = allArtists.stream().filter(artist -> {
     return artist.isFrom("London");
 }).count();
 ```
+
+### 常用流操作
+
+#### collect(tolist())
+
+collect(tolist())方法由stream里的值生成一个列表，是一个及早求值操作。
+
+```java
+List<String> collected = Stream.of("a", "b", "c").collect(Collectors.toList()); 
+assertEquals(Arrays.asList("a", "b", "c"), collected);
+```
+
+#### map
+
+如果有一个函数可以将一种类型的值转换成另外一种类型， map 操作就可以使用该函数， 将一个流中的值转换成一个新的流 。
 
