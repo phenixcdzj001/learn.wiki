@@ -58,6 +58,27 @@ java: 从lambda 表达式引用的本地变量必须是最终变量或实际上�
 
 参数类型-->接口名称-->返回值类型
 
+
+
+```java
+@Test
+public void test004() {
+    Predicate<Integer> atLeast5 = x -> x > 5;
+    System.out.println(atLeast5.test(1));
+    System.out.println(atLeast5.test(10));
+
+    Function<Double, Double> calculator = x -> x + x;
+    System.out.println(calculator.apply(5d));
+
+    IntPred atLeast1 = x -> x > 5;
+    System.out.println(atLeast1.test(1));
+    System.out.println(atLeast1.test(10));
+
+}
+```
+
+
+
 ### 类型推断
 
 `某些情况下， 用户需要手动指明类型， 建议大家根据自己或项目组的习惯， 采用让代码最便于阅读的方法。`
@@ -66,6 +87,7 @@ Lambda 表达式中的类型推断， 实际上是 Java 7 就引入的目标类�
 
 ```java
 Map<String, Integer> oldWordCounts = new HashMap<String, Integer>(); 
+// 可以简写为：
 Map<String, Integer> diamondWordCounts = new HashMap<>();
 ```
 
@@ -79,7 +101,7 @@ useHashmap(new HashMap<>());
 private void useHashmap(Map<String, String> values);
 ```
 
-Java 7 中程序员可省略构造函数的泛型类型， Java 8 更进一步， 程序员可省略 Lambda 表达式中的所有参数类型。 再强调一次， 这并不是魔法， javac 根据 Lambda 表达式上下文信息就能推断出参数的正确类型。 程序依然要经过类型检查来保证运行的安全性， 但不用再显式声明类型罢了。 这就是所谓的类型推断。  
+Java 7 中程序员可省略构造函数中的泛型类型， Java 8 更进一步， 程序员可省略 Lambda 表达式中的所有参数类型。 再强调一次， 这并不是魔法， javac 根据 Lambda 表达式上下文信息就能推断出参数的正确类型。 程序依然要经过类型检查来保证运行的安全性， 但不用再显式声明类型罢了。 这就是所谓的类型推断。  
 
 举例1：
 
@@ -127,6 +149,8 @@ T --> Function --> R
   Function<Double, Double> calculator = x -> x - x;
   Function<Double, Double> calculator = x -> x * x;
   Function<Double, Double> calculator = x -> x / x;
+  
+  System.out.println(calculator.apply(5d));
   ```
 
 + c. 下列哪些 Lambda 表达式有效实现了 Function<Long,Long> ？
@@ -143,6 +167,95 @@ T --> Function --> R
    * 当前余额
    */
   private ThreadLocal<Integer> balance = ThreadLocal.withInitial(() -> 1000);
+  ```
+
+  ```java
+  public class NotSafeBank {
+      /**
+       * 当前余额
+       */
+      private int balance = 1000;
+  
+      /**
+       * 存款
+       *
+       * @param money 存款金额
+       */
+      public void deposit(int money) {
+          String threadName = Thread.currentThread().getName();
+          System.out.println(threadName + " -> 当前账户余额为：" + this.balance);
+          this.balance += money;
+          System.out.println(threadName + " -> 存入 " + money + " 后，当前账户余额为：" + this.balance);
+          try {
+              Thread.sleep(1000);
+          } catch (InterruptedException e) {
+              e.printStackTrace();
+          }
+      }
+  }
+  
+  public class SafeBank {
+      /**
+       * 当前余额
+       */
+      private ThreadLocal<Integer> balance = ThreadLocal.withInitial(() -> 1000);
+  
+      /**
+       * 存款
+       *
+       * @param money 存款金额
+       */
+      public void deposit(int money) {
+          String threadName = Thread.currentThread().getName();
+          System.out.println(threadName + " -> 当前账户余额为：" + this.balance.get());
+          this.balance.set(this.balance.get() + money);
+          System.out.println(threadName + " -> 存入 " + money + " 后，当前账户余额为：" + this.balance.get());
+          try {
+              Thread.sleep(1000);
+          } catch (InterruptedException e) {
+              e.printStackTrace();
+          }
+      }
+  }
+  
+  @Test
+  public void test005() {
+      SafeBank bank = new SafeBank();
+      Thread thread1 = new Thread(() -> bank.deposit(200), "user1");
+      Thread thread2 = new Thread(() -> bank.deposit(500), "user2");
+      Thread thread3 = new Thread(() -> bank.deposit(1000), "user3");
+      thread1.start();
+      thread2.start();
+      thread3.start();
+  }
+  /*
+  user1 -> 当前账户余额为：1000
+  user1 -> 存入 200 后，当前账户余额为：1200
+  user2 -> 当前账户余额为：1000
+  user2 -> 存入 500 后，当前账户余额为：1500
+  user3 -> 当前账户余额为：1000
+  user3 -> 存入 1000 后，当前账户余额为：2000
+  */
+  @Test
+  public void test006() {
+      NotSafeBank bank = new NotSafeBank();
+      Thread thread1 = new Thread(() -> bank.deposit(200), "user1");
+      Thread thread2 = new Thread(() -> bank.deposit(500), "user2");
+      Thread thread3 = new Thread(() -> bank.deposit(1000), "user3");
+      thread1.start();
+      thread2.start();
+      thread3.start();
+  }
+  /*
+  不安全的变量bank，导致不同用户使用了同一个账户
+  
+  user1 -> 当前账户余额为：1000
+  user1 -> 存入 200 后，当前账户余额为：1200
+  user2 -> 当前账户余额为：1200
+  user2 -> 存入 500 后，当前账户余额为：1700
+  user3 -> 当前账户余额为：1700
+  user3 -> 存入 1000 后，当前账户余额为：2700
+  */
   ```
 
   
@@ -172,6 +285,12 @@ T --> Function --> R
    }
    boolean check(Predicate<Integer> predicate);
    boolean check(IntPred predicate);  
+   ```
+   
+   ```java
+   IntPred atLeast1 = x -> x > 5;
+   System.out.println(atLeast1.test(1));
+   System.out.println(atLeast1.test(10));
    ```
    
    
@@ -269,11 +388,117 @@ long count = allArtists.stream().filter(artist -> {
 collect(tolist())方法由stream里的值生成一个列表，是一个及早求值操作。
 
 ```java
+// demo1: 将一串字符转换为List集合
 List<String> collected = Stream.of("a", "b", "c").collect(Collectors.toList()); 
 assertEquals(Arrays.asList("a", "b", "c"), collected);
 ```
 
+```java
+// demo2: 对象Person，有cardNo，name，age，gender等属性
+@Getter
+@Sette
+@Builder
+public class Person() {
+    // 身份证
+    private String cardNo;
+    private String name;
+    private Integer age;
+    private String gender;
+}
+
+// 将Person集合persons转化为Map<String,Person>对象,key为cardNo，value为Person对象。
+List<Person> persons = new ArrayList(1);
+persons.add(Person.builder().cardNo("xxxxx").name("xxxxx").build());
+// Function.identity()返回当前输入参数，这里就是Person对象
+persons.stream().collect(Collectors.toMap(Person::getCardNo, Function.identity()));
+```
+
+
+
 #### map
 
-如果有一个函数可以将一种类型的值转换成另外一种类型， map 操作就可以使用该函数， 将一个流中的值转换成一个新的流 。
+如果有一个函数可以将一种类型的值转换成另外一种类型， map 操作就可以使用该函数， 将一个流中的值转换成一个新的流 。Lambda 表达式必须是 Function 接口的一个实例 。map方法为惰性求值。
+
+```java
+// demo1: 小写转换为大写
+List<String> collected = Stream.of("a", "b", "hello").map(e->e.toUppperCase()).collect(Collectors.toList());
+assertEquals(Arrays.asList("a", "b", "hello"), collected);
+```
+
+#### filter
+
+filter用于过滤数据，他接受一个返回true或false的接口函数，即我们前面提到过的Predicate 。结果为true的数据会被保存下来。filter方法为惰性求值。
+
+```java
+// 过滤首字母为数字的字符串
+List<String> beginningWithNumbers = Stream.of("a", "1abc", "abc1").filter(value -> isDigit(value.charAt(0))).collect(toList());
+assertEquals(Arrays.asList("1abc"), beginningWithNumbers);  
+```
+
+#### filtermap
+
+flatMap 方法可用 Stream 替换值， 然后将多个 Stream 连接成一个 Stream。flatMap 方法的相关函数接口和 map 方法的一样， 都是 Function 接口， 只是方法的返回值限定为 Stream 类型罢了 。
+
+```java
+// 将两个list合并为一个新的list
+List<Integer> together = Stream.of(Arrays.asList(1, 2), Arrays.asList(3, 4))
+    .flatMap(numbers -> numbers.stream())
+    .collect(Collectors.toList());
+System.out.println(together);
+```
+
+#### max & min
+
+Stream 上常用的操作之一是求最大值和最小值。 Stream API 中的 max 和 min 操作足以解决这一问题。   
+
+```java
+// 获取薪水最高和最低的职员
+@Test
+public void test009() {
+    Employee[] arrayOfEmps = {
+        new Employee(1, "Jeff Bezos", 100000.0),
+        new Employee(2, "Bill Gates", 200000.0),
+        new Employee(3, "Mark Zuckerberg", 300000.0)
+    };
+    List<Employee> empList = Arrays.asList(arrayOfEmps);
+    
+    Employee maxSalaryEmp = empList.stream().max(Comparator.comparing(Employee::getSalary)).get();
+    System.out.println(maxSalaryEmp);
+    
+    Employee minSalaryEmp = empList.stream().min(Comparator.comparing(Employee::getSalary)).get();
+    System.out.println(minSalaryEmp);
+}
+/* 输出
+Employee(id=3, name=Mark Zuckerberg, salary=300000.0)
+Employee(id=1, name=Jeff Bezos, salary=100000.0)
+*/
+
+```
+
+
+
+#### peek
+
+peek 方法让你能查看每个值， 同时能继续操作流。
+
+```
+@Test
+public void test002() {
+    Employee[] arrayOfEmps = {
+        new Employee(1, "Jeff Bezos", 100000.0),
+        new Employee(2, "Bill Gates", 200000.0),
+        new Employee(3, "Mark Zuckerberg", 300000.0)
+    };
+    List<Employee> empList = Arrays.asList(arrayOfEmps);
+    empList.stream()
+        .peek(e -> e.salaryIncrement(10))
+        .peek(System.out::println)
+        .collect(Collectors.toList());
+    assertThat(empList, contains(
+        hasProperty("salary", equalTo(110000.0)),
+        hasProperty("salary", equalTo(220000.0)),
+        hasProperty("salary", equalTo(330000.0))
+    ));
+}
+```
 
