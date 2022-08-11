@@ -53,3 +53,7 @@ MySQL是怎样运行的 从根儿上理解MySQL<br/>
 Rasa实战：构建开源对话机器人<br/>
 微服务架构设计模式<br/>
 深入设计模式<br/>
+
+Deep Learning for Matching in Search and Recommendation.pdf <br/>
+https://arxiv.org/pdf/2108.02497.pdf  <br/>
+
