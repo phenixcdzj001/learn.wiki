@@ -455,16 +455,13 @@ Stream 上常用的操作之一是求最大值和最小值。 Stream API 中的 
 // 获取薪水最高和最低的职员
 @Test
 public void test009() {
-    Employee[] arrayOfEmps = {
+    List<Employee> empList = Arrays.asList(
         new Employee(1, "Jeff Bezos", 100000.0),
         new Employee(2, "Bill Gates", 200000.0),
         new Employee(3, "Mark Zuckerberg", 300000.0)
-    };
-    List<Employee> empList = Arrays.asList(arrayOfEmps);
-    
+    );
     Employee maxSalaryEmp = empList.stream().max(Comparator.comparing(Employee::getSalary)).get();
     System.out.println(maxSalaryEmp);
-    
     Employee minSalaryEmp = empList.stream().min(Comparator.comparing(Employee::getSalary)).get();
     System.out.println(minSalaryEmp);
 }
@@ -475,13 +472,40 @@ Employee(id=1, name=Jeff Bezos, salary=100000.0)
 
 ```
 
+#### reduce
 
+reduce 操作可以实现从一组值中生成一个值。 在上述例子中用到的 count、 min 和 max 方法， 因为常用而被纳入标准库中。 事实上， 这些方法都是 reduce 操作。  reduce方法的函数接口为BinaryOperator 。
+
+```java
+@Test
+public void test010() {
+    int sum = Stream.of(1, 2, 3).reduce(4, Integer::sum);
+    System.out.println(sum);
+}
+// 输出：10
+
+// 展开reduce操作
+@Test
+public void test011() {
+    BinaryOperator<Integer> accumulator = (acc, element) -> acc + element;
+    int count = accumulator.apply(accumulator.apply(accumulator.apply(4, 1), 2), 3);
+    System.out.println(count);
+}
+// 输出：10
+
+// 等效于如下代码：
+int acc = 4;
+for(Integer element : Arrays.asList(1, 2, 3)) {
+    acc += element;
+}
+System.out.println(acc);
+```
 
 #### peek
 
 peek 方法让你能查看每个值， 同时能继续操作流。
 
-```
+```java
 @Test
 public void test002() {
     Employee[] arrayOfEmps = {
@@ -501,4 +525,28 @@ public void test002() {
     ));
 }
 ```
+
+
+
+### 重构遗留代码
+
+
+
+### 多次调用流操作
+
+
+
+### 高阶函数
+
+
+
+### 正确使用Lambda表达式
+
+
+
+### 练习题
+
+
+
+
 
