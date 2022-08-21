@@ -1,3 +1,5 @@
+
+
 # 《一本小小的MyBatis源码分析书》读书笔记
 
 ## Chapter 1 MyBatis入门
@@ -615,7 +617,484 @@ public class HibernateTest {
 
 ### 如何使用MyBatis
 
+#### 单独使用MyBatis
 
+数据库创建表author和article_v2表，一个author有多条article，一条article对应一个author。
+
+```mysql
+CREATE TABLE IF NOT EXISTS `article_v2` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(100) DEFAULT NULL,
+  `author_id` int(11) DEFAULT 0,
+  `type` int(11) default 0,
+  `content` text,
+  `create_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO mybatis_demo.article_v2
+(id, title, author_id, `type`, content, create_time)
+VALUES(1, 'mybatis指南', 1, 4, '这是一本mybatis的使用指南', '2022-08-15 00:00:10.000');
+INSERT INTO mybatis_demo.article_v2
+(id, title, author_id, `type`, content, create_time)
+VALUES(2, 'Dubbo使用指南', 2, 2, '这是一本Dubbo使用指南', '2022-08-15 00:01:10.000');
+INSERT INTO mybatis_demo.article_v2
+(id, title, author_id, `type`, content, create_time)
+VALUES(3, 'JAVA核心编程', 1, 1, '这是一本java大师级的书', '2022-08-15 00:02:10.000');
+INSERT INTO mybatis_demo.article_v2
+(id, title, author_id, `type`, content, create_time)
+VALUES(4, 'Spring5编程', 2, 3, '这是一本Spring5的编程', '2022-08-15 00:03:10.000');
+
+
+CREATE TABLE IF NOT EXISTS `author` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) DEFAULT NULL,
+  `age` int(11) DEFAULT 0,
+  `sex` int(11) DEFAULT 0,
+  `email` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO mybatis_demo.author
+(id, name, age, sex, email)
+VALUES(1, '德鲁伊', 40, 0, 'deluyi@163.com');
+INSERT INTO mybatis_demo.author
+(id, name, age, sex, email)
+VALUES(2, '鲁大师', 30, 1, 'ludashi@163.com');
+
+```
+
+加入对象、dao文件和mapper文件
+
+ArticleV2Ao.java
+
+```java
+@Getter
+@Setter
+@ToString
+public class ArticleV2Ao {
+    private Integer id;
+    private String title;
+    private ArticleTypeEnum type;
+    private AuthorAo author;
+    private String content;
+    private LocalDateTime createTime;
+}
+```
+
+AuthorAo.java
+
+```java
+@Getter
+@Setter
+@ToString
+public class AuthorAo {
+    private Integer id;
+    private String name;
+    private Integer age;
+    private SexEnum sex;
+    private String email;
+    private List<ArticleV2Ao> articles;
+}
+```
+
+ArticleV2Dao.java
+
+```java
+public interface ArticleV2Dao {
+    ArticleV2Ao findOne(@Param("id") int id);
+}
+
+```
+
+ArticleV2Mapper.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phenix.learn.mybatis.chapter01.dao.ArticleV2Dao">
+    <resultMap id="authorResult" type="Author">
+        <id property="id" column="author_id"/>
+        <result property="name" column="name"/>
+        <result property="age" column="age"/>
+        <result property="sex" column="sex"
+                typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler"/>
+        <result property="email" column="email"/>
+    </resultMap>
+
+    <resultMap id="articleResult" type="Article">
+        <id property="id" column="id" />
+        <result property="type" column="type"
+        typeHandler="com.phenix.learn.mybatis.chapter01.handler.ArticleTypeHandler"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+        <association property="author" javaType="Author" resultMap="authorResult" />
+    </resultMap>
+
+    <select id="findOne" resultMap="articleResult">
+        select
+            ar.id,
+            ar.author_id,
+            ar.title,
+            ar.type,
+            ar.content,
+            ar.create_time,
+            au.name,
+            au.age,
+            au.sex,
+            au.email
+        from
+            article_v2 ar,
+            author au
+        where
+            ar.author_id = au.id
+          and ar.id = ${id}
+    </select>
+
+</mapper>
+```
+AuthorDao.java
+```java
+public interface AuthorDao {
+    AuthorAo findOne(@Param("id") int id);
+}
+
+```
+
+AuthorMapper.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.phenix.learn.mybatis.chapter01.dao.AuthorDao">
+    <resultMap id="articleResult" type="Article">
+        <id property="id" column="article_id"/>
+        <result property="title" column="title"/>
+        <result property="type" column="type"
+                typeHandler="com.phenix.learn.mybatis.chapter01.handler.ArticleTypeHandler"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <resultMap id="authorResult" type="Author">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="age" column="age"/>
+        <result property="sex" column="sex"
+                typeHandler="org.apache.ibatis.type.EnumOrdinalTypeHandler"/>
+        <result property="email" column="email"/>
+        <collection property="articles" resultMap="articleResult"/>
+    </resultMap>
+
+    <select id="findOne" resultMap="authorResult">
+        select au.id,
+               au.name,
+               au.age,
+               au.sex,
+               au.email,
+               ar.id as article_id,
+               ar.title,
+               ar.type,
+               ar.content,
+               ar.create_time
+        from author au,
+             article_v2 ar
+        where au.id = ar.author_id
+          and au.id = ${id}
+    </select>
+</mapper>
+```
+
+这里注意，对于Author对象的sex使用了MyBatis自带的枚举转换器；对于Article的type字段，使用了自定义的类型处理器ArticleTypeHandler,其代码如下：
+
+```java
+public class ArticleTypeHandler extends BaseTypeHandler<ArticleTypeEnum> {
+    @Override
+    public void setNonNullParameter(PreparedStatement preparedStatement, int i, ArticleTypeEnum articleTypeEnum, JdbcType jdbcType) throws SQLException {
+        // 获取枚举的 code 值，并设置到 PreparedStatement 中
+        preparedStatement.setInt(i, articleTypeEnum.getCode());
+    }
+
+    @Override
+    public ArticleTypeEnum getNullableResult(ResultSet resultSet, String columnName) throws SQLException {
+        // 从ResultSet中获取code
+        int code = resultSet.getInt(columnName);
+        return ArticleTypeEnum.find(code);
+    }
+
+    @Override
+    public ArticleTypeEnum getNullableResult(ResultSet resultSet, int columnIndex) throws SQLException {
+        int code = resultSet.getInt(columnIndex);
+        return ArticleTypeEnum.find(code);
+    }
+
+    @Override
+    public ArticleTypeEnum getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
+        int code = cs.getInt(columnIndex);
+        return ArticleTypeEnum.find(code);
+    }
+}
+```
+
+
+
+新增mybatis的配置文件mybatis-config-v2.xml
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <properties resource="chapter01/jdbc.properties"/>
+    <typeAliases>
+        <typeAlias alias="Article"
+                   type="com.phenix.learn.mybatis.chapter01.model.ArticleV2Ao"/>
+        <typeAlias alias="Author" type="com.phenix.learn.mybatis.chapter01.model.AuthorAo"/>
+    </typeAliases>
+
+    <typeHandlers>
+        <typeHandler handler="com.phenix.learn.mybatis.chapter01.handler.ArticleTypeHandler"
+                     javaType="com.phenix.learn.mybatis.chapter01.enums.ArticleTypeEnum"/>
+    </typeHandlers>
+
+    <environments default="development">
+        <environment id="development">
+            <transactionManager type="JDBC"/>
+            <dataSource type="POOLED">
+                <property name="driver" value="${jdbc.driver}"/>
+                <property name="url" value="${jdbc.url}"/>
+                <property name="username" value="${jdbc.username}"/>
+                <property name="password" value="${jdbc.password}"/>
+            </dataSource>
+        </environment>
+    </environments>
+    <mappers>
+        <mapper resource="chapter01/dao/ArticleV2Mapper.xml"/>
+        <mapper resource="chapter01/dao/AuthorMapper.xml"/>
+    </mappers>
+</configuration>
+```
+
+下面通过一个表格简单解释配置中出现的一些标签。  
+
+| 标签名称     | 用途                                                         |
+| ------------ | ------------------------------------------------------------ |
+| properties   | 用于配置全局属性，这样在配置文件中，可以通过占位符 ${} 进行属性值配置 |
+| typeAliases  | 用于定义别名。如上所示，这里把 xyz.coolblog.model.ArticleDO 的别名定义为 Article，这 样在 SQL 映射文件中，就可以直接使用别名，而不用每次都输入长长的全限定类名 |
+| typeHandlers | 用于定义全局的类型处理器，如果这里配置了， SQL 映射文件中就不需要再次进行配置。 前面为了讲解需要，我在 SQL 映射文件中也配置了 ArticleTypeHandler，其实是多余的 |
+| environments | 用于配置事务，以及数据源                                     |
+| mappers      | 用于配置 SQL 映射文件的位置信息                              |
+
+最后，加入MybatisTest2.java进行测试
+
+```java
+public class MybatisTest2 {
+    private SqlSessionFactory sqlSessionFactory;
+
+    @Before
+    public void before() throws IOException {
+        String resource = "chapter01/mybatis-config-v2.xml";
+        InputStream inputStream = Resources.getResourceAsStream(resource);
+        sqlSessionFactory = new
+            SqlSessionFactoryBuilder().build(inputStream);
+        inputStream.close();
+    }
+
+    @Test
+    public void testQueryArticle() {
+        SqlSession session = sqlSessionFactory.openSession();
+        try {
+            ArticleV2Dao articleV2Dao = session.getMapper(ArticleV2Dao.class);
+            ArticleV2Ao article = articleV2Dao.findOne(1);
+            System.out.println(article.toString());
+        } finally {
+            session.close();
+        }
+    }
+
+    @Test
+    public void testQueryAuthor() {
+        SqlSession session = sqlSessionFactory.openSession();
+        try {
+            AuthorDao authorDao = session.getMapper(AuthorDao.class);
+            AuthorAo authorAo = authorDao.findOne(1);
+            System.out.println(authorAo.toString());
+        } finally {
+            session.close();
+        }
+    }
+}
+```
+
+
+
+<font color='red'>注意：</font>对象如果使用了lombok.Builder，会导致报错，参考连接[Mybatis异常分析之 org.apache.ibatis.executor.result.ResultMapException_蜗牛乌龟一起走的博客-CSDN博客](https://blog.csdn.net/qq_29897369/article/details/123266471)。
+
+#### 在Spring中使用MyBatis
+
+spring与mybatis是两个框架，将他们整合使用需要依赖spring-mybatis
+
+pom加入：
+
+```xml
+<!-- spring mybatis start -->
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-beans</artifactId>
+    <version>${spring.version}</version>
+</dependency>
+
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context</artifactId>
+    <version>${spring.version}</version>
+</dependency>
+<dependency>
+    <groupId>org.mybatis</groupId>
+    <artifactId>mybatis-spring</artifactId>
+    <version>2.0.6</version>
+</dependency>
+<!-- spring mybatis end -->
+```
+
+resource目录创建spring-mybatis用于存储配置信息。
+
+加入application-mybatis.xml 
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+          http://www.springframework.org/schema/beans/spring-beans.xsd
+          http://www.springframework.org/schema/context
+          http://www.springframework.org/schema/context/spring-context-4.2.xsd"
+       default-lazy-init="true">
+    <context:property-placeholder location="classpath:chapter01/jdbc.properties"/>
+    <!-- 配置数据源 -->
+    <bean id="dataSource"
+          class="org.apache.ibatis.datasource.pooled.PooledDataSource">
+        <property name="driver" value="${jdbc.driver}"/>
+        <property name="url" value="${jdbc.url}"/>
+        <property name="username" value="${jdbc.username}"/>
+        <property name="password" value="${jdbc.password}"/>
+    </bean>
+
+    <!-- 配置 SqlSessionFactory -->
+    <bean id="sqlSessionFactory"
+          class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="configLocation"
+                  value="classpath:chapter01/spring-mybatis/mybatis-config-v3.xml"/>
+        <!-- 给 SqlSessionFactory 配置数据源，这里引用上面的数据源配置 -->
+        <property name="dataSource" ref="dataSource"/>
+        <property name="mapperLocations" value="chapter01/dao/*.xml"/>
+    </bean>
+
+    <!-- 配置 MapperScannerConfigurer -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <!-- 配置 Dao接口所在包 -->
+        <property name="basePackage" value="com.phenix.learn.mybatis.chapter01.dao" />
+    </bean>
+</beans>
+```
+
+加入mybatis-config-v3.xml
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <settings>
+        <setting name="cacheEnabled" value="true"/>
+    </settings>
+    <typeAliases>
+        <typeAlias alias="Article"
+                   type="com.phenix.learn.mybatis.chapter01.model.ArticleV2Ao"/>
+        <typeAlias alias="Author" type="com.phenix.learn.mybatis.chapter01.model.AuthorAo"/>
+    </typeAliases>
+
+    <typeHandlers>
+        <typeHandler handler="com.phenix.learn.mybatis.chapter01.handler.ArticleTypeHandler"
+                     javaType="com.phenix.learn.mybatis.chapter01.enums.ArticleTypeEnum"/>
+    </typeHandlers>
+
+</configuration>
+```
+
+配置已经完成，下面写一点测试代码，创建java文件SpringWithMyBatisTest.java，代码如下：
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration("classpath:chapter01/spring-mybatis/application-mybatis.xml")
+public class SpringWithMyBatisTest implements ApplicationContextAware {
+    private ApplicationContext applicationContext;
+    /** 自动注入 AuthorDao，无需再通过 SqlSession 获取 */
+    @Autowired
+    private AuthorDao authorDao;
+
+    @Autowired
+    private ArticleV2Dao articleDao;
+
+    @Before
+    public void printBeanInfo() {
+        ListableBeanFactory lbf = applicationContext;
+        String[] beanNames = lbf.getBeanDefinitionNames();
+        Arrays.sort(beanNames);
+        System.out.println("\n--------------☆ bean name ☆-------------");
+        Arrays.asList(beanNames).subList(0, 5).forEach(System.out::println);
+        AuthorDao authorDao =
+            (AuthorDao) applicationContext.getBean("authorDao");
+        ArticleV2Dao articleDao =
+            (ArticleV2Dao) applicationContext.getBean("articleV2Dao");
+        System.out.println("\n-----------☆ bean class info ☆------------");
+        System.out.println("AuthorDao Class: " + authorDao.getClass());
+        System.out.println("ArticleDao Class: " + articleDao.getClass());
+        System.out.println("\n-------xxxx--------xxxx-------xxx--------\n");
+    }
+
+    @Test
+    public void testOne2One() {
+        ArticleV2Ao article = articleDao.findOne(1);
+        AuthorAo author = article.getAuthor();
+        article.setAuthor(null);
+        System.out.println("\nauthor info:");
+        System.out.println(author);
+        System.out.println("\narticles info:");
+        System.out.println(article);
+    }
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
+    }
+}
+```
+
+输出内容如下：
+
+```text
+--------------☆ bean name ☆-------------
+articleDao
+articleV2Dao
+authorDao
+dataSource
+org.mybatis.spring.mapper.MapperScannerConfigurer#0
+
+-----------☆ bean class info ☆------------
+AuthorDao Class: class com.sun.proxy.$Proxy19
+ArticleDao Class: class com.sun.proxy.$Proxy20
+
+-------xxxx--------xxxx-------xxx--------
+
+
+author info:
+AuthorAo(id=1, name=德鲁伊, age=40, sex=MAN, email=deluyi@163.com, articles=null)
+
+articles info:
+ArticleV2Ao(id=1, title=MyBatis指南, type=MYBATIS, author=null, content=这是一本mybatis的使用指南, createTime=2022-08-15T00:00:10)
+
+```
 
 
 
