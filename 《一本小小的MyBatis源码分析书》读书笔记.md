@@ -790,6 +790,48 @@ mybatis-access-2/dao/AuthorMapper.xml
 </mapper>
 ```
 
+ArticleTypeEnum.java
+
+```java
+@Getter
+public enum ArticleTypeEnum {
+    NONE(0, ""),
+    JAVA(1, "Java"),
+    DUBBO(2, "Dubbo"),
+    SPRING(3, "Spring"),
+    MYBATIS(4, "MyBatis");
+
+    private final int code;
+    private final String type;
+
+    ArticleTypeEnum(int code, String type) {
+        this.code = code;
+        this.type = type;
+    }
+
+    public static ArticleTypeEnum find(int code) {
+        return Arrays.stream(ArticleTypeEnum.values()).filter(e -> e.getCode() == code).findFirst().orElse(ArticleTypeEnum.NONE);
+    }
+}
+```
+
+SexEnum.java
+
+```java
+@Getter
+public enum SexEnum {
+    MALE(0),
+    FEMALE(1);
+
+    private final int sex;
+
+    SexEnum(int sex) {
+        this.sex = sex;
+    }
+}
+
+```
+
 这里注意，对于Author对象的sex使用了MyBatis自带的枚举转换器；对于Article的type字段，使用了自定义的类型处理器ArticleTypeHandler,其代码如下：
 
 ```java
