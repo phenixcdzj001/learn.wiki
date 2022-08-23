@@ -1337,3 +1337,21 @@ private Properties settingsAsProperties(XNode context) {
 下面，我们重点关注一下第 2 步和第 3 步的流程。这两步流程对应的代码较为复杂，需要一点耐心阅读  
 
 **元信息对象创建过程**
+元信息类MetaClass的构造方法为私有类型，所以不能直接创建，必须使用其提供的forClass 方法进行创建。它的创建逻辑如下：  
+
+```java
+public class MetaClass {
+    private final ReflectorFactory reflectorFactory;
+    private final Reflector reflector;
+
+    private MetaClass(Class<?> type, ReflectorFactory reflectorFactory) {
+        this.reflectorFactory = reflectorFactory;
+        this.reflector = reflectorFactory.findForClass(type);
+    }
+
+    public static MetaClass forClass(Class<?> type, ReflectorFactory reflectorFactory) {
+        return new MetaClass(type, reflectorFactory);
+    }
+	// 省略其他方法
+}
+```
