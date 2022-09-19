@@ -56,4 +56,9 @@ Rasa实战：构建开源对话机器人<br/>
 
 Deep Learning for Matching in Search and Recommendation.pdf <br/>
 https://arxiv.org/pdf/2108.02497.pdf  <br/>
+机器学习公式详解（南瓜书）.pdf <br/>
+Easy RL强化学习教程（蘑菇书） <br/>
+深度学习(Deep Learning中文版).pdf <br/>
+动手学深度学习.pdf <br/>
+Deep-Learning-with-PyTorch.pdf <br/>
 
