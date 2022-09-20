@@ -61,4 +61,10 @@ Easy RL强化学习教程（蘑菇书） <br/>
 深度学习(Deep Learning中文版).pdf <br/>
 动手学深度学习.pdf <br/>
 Deep-Learning-with-PyTorch.pdf <br/>
+《ImageNet Classification with Deep Convolutional Neural Networks》<br/>
+《Multi-column Deep Neural Networks for Image Classification》<br/>
+https://www.infoq.cn/article/B8tOtChrHZMzP2215Ryu <br/>
+https://www.51cto.com/article/717340.html <br/>
+https://www.51cto.com/article/718179.html <br/>
+https://www.uisdc.com/information-architecture-design-guide <br/>
 
