@@ -68,3 +68,9 @@ https://www.51cto.com/article/717340.html <br/>
 https://www.51cto.com/article/718179.html <br/>
 https://www.uisdc.com/information-architecture-design-guide <br/>
 
+CSS生成工具剪辑路径：https://bennettfeely.com/clippy/ <br/>
+CSS生成工具新拟态风格：https://neumorphism.io/#e3e3e3 <br/>
+CSS生成工具形状分割器：https://www.shapedivider.app <br/>
+CSS生成工具生成SVG波浪：https://svgwave.in/ <br/>
+CSS生成工具按需CSS动画：https://animista.net/play <br/>
+CSS生成工具Style：http://jeremyckahn.github.io/stylie/ <br/>
