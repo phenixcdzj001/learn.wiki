@@ -75,3 +75,8 @@ CSS生成工具生成SVG波浪：https://svgwave.in/ <br/>
 CSS生成工具按需CSS动画：https://animista.net/play <br/>
 CSS生成工具Style：http://jeremyckahn.github.io/stylie/ <br/>
 ElectronJS文档：https://www.electronjs.org/zh/docs/latest <br/>
+
+
+设计模式之禅<br/>
+重构改善既有代码的设计<br/>
+了不起的NodeJS  将JavaScript进行到底<br/>
