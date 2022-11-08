@@ -80,3 +80,7 @@ ElectronJS文档：https://www.electronjs.org/zh/docs/latest <br/>
 设计模式之禅<br/>
 重构改善既有代码的设计<br/>
 了不起的NodeJS  将JavaScript进行到底<br/>
+
+机器学习_周志华
+机器学习公式详解（南瓜书）
+https://www.xuetangx.com/course/nju0802bt/14363483?channel=i.area.manual_search
