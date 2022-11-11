@@ -834,6 +834,225 @@ $ cnpm install [name]
 
 更多信息可以查阅：https://npmmirror.com/。
 
+### Node.js模块系统
+
+为了让Node.js的文件可以相互调用，Node.js提供了一个简单的模块系统。
+
+模块是Node.js 应用程序的基本组成部分，文件和模块是一一对应的。换言之，一个 Node.js 文件就是一个模块，这个文件可能是JavaScript 代码、JSON 或者编译过的C/C++ 扩展。
+
+#### 引入模块
+
+在 Node.js 中，引入一个模块非常简单，如下我们创建一个 **main.js** 文件并引入 hello 模块，代码如下:
+
+```javascript
+var hello = require('./hello');
+hello.world();
+```
+
+以上实例中，代码 require('./hello') 引入了当前目录下的 hello.js 文件（./ 为当前目录，node.js 默认后缀为 js）。
+
+Node.js 提供了 exports 和 require 两个对象，其中 exports 是模块公开的接口，require 用于从外部获取一个模块的接口，即所获取模块的 exports 对象。
+
+接下来我们就来创建 hello.js 文件，代码如下：
+
+```javascript
+exports.world = function() {
+  console.log('Hello World');
+}
+```
+
+在以上示例中，hello.js 通过 exports 对象把 world 作为模块的访问接口，在 main.js 中通过 require('./hello') 加载这个模块，然后就可以直接访 问 hello.js 中 exports 对象的成员函数了。
+
+有时候我们只是想把一个对象封装到模块中，格式如下：
+
+```javascript
+module.exports = function() {
+  // ...
+}
+```
+
+例如:
+
+```javascript
+//hello.js 
+function Hello() { 
+    var name; 
+    this.setName = function(thyName) { 
+        name = thyName; 
+    }; 
+    this.sayHello = function() { 
+        console.log('Hello ' + name); 
+    }; 
+}; 
+module.exports = Hello;
+```
+
+这样就可以直接获得这个对象了：
+
+```javascript
+//main.js 
+var Hello = require('./hello'); 
+hello = new Hello(); 
+hello.setName('BYVoid'); 
+hello.sayHello(); 
+```
+
+模块接口的唯一变化是使用 module.exports = Hello 代替了exports.world = function(){}。 在外部引用该模块时，其接口对象就是要输出的 Hello 对象本身，而不是原先的 exports。
+
+#### 服务端的模块放在哪里
+
+也许你已经注意到，我们已经在代码中使用了模块了。像这样：
+
+![](https://www.runoob.com/wp-content/uploads/2014/03/nodejs-require.jpg)
+
+#### 从文件模块缓存中加载
+
+尽管原生模块与文件模块的优先级不同，但是都会优先从文件模块的缓存中加载已经存在的模块。
+
+#### 从原生模块加载
+
+原生模块的优先级仅次于文件模块缓存的优先级。require 方法在解析文件名之后，优先检查模块是否在原生模块列表中。以http模块为例，尽管在目录下存在一个 http/http.js/http.node/http.json 文件，require("http") 都不会从这些文件中加载，而是从原生模块中加载。
+
+原生模块也有一个缓存区，同样也是优先从缓存区加载。如果缓存区没有被加载过，则调用原生模块的加载方式进行加载和执行。
+
+#### 从文件加载
+
+当文件模块缓存中不存在，而且不是原生模块的时候，Node.js 会解析 require 方法传入的参数，并从文件系统中加载实际的文件，加载过程中的包装和编译细节在前一节中已经介绍过，这里我们将详细描述查找文件模块的过程，其中，也有一些细节值得知晓。
+
+require方法接受以下几种参数的传递：
+
+- http、fs、path等，原生模块。
+- ./mod或../mod，相对路径的文件模块。
+- /pathtomodule/mod，绝对路径的文件模块。
+- mod，非原生模块的文件模块。
+
+在路径 Y 下执行 require(X) 语句执行顺序：
+
+```
+1. 如果 X 是内置模块
+   a. 返回内置模块
+   b. 停止执行
+2. 如果 X 以 '/' 开头
+   a. 设置 Y 为文件根路径
+3. 如果 X 以 './' 或 '/' or '../' 开头
+   a. LOAD_AS_FILE(Y + X)
+   b. LOAD_AS_DIRECTORY(Y + X)
+4. LOAD_NODE_MODULES(X, dirname(Y))
+5. 抛出异常 "not found"
+
+LOAD_AS_FILE(X)
+1. 如果 X 是一个文件, 将 X 作为 JavaScript 文本载入并停止执行。
+2. 如果 X.js 是一个文件, 将 X.js 作为 JavaScript 文本载入并停止执行。
+3. 如果 X.json 是一个文件, 解析 X.json 为 JavaScript 对象并停止执行。
+4. 如果 X.node 是一个文件, 将 X.node 作为二进制插件载入并停止执行。
+
+LOAD_INDEX(X)
+1. 如果 X/index.js 是一个文件,  将 X/index.js 作为 JavaScript 文本载入并停止执行。
+2. 如果 X/index.json 是一个文件, 解析 X/index.json 为 JavaScript 对象并停止执行。
+3. 如果 X/index.node 是一个文件,  将 X/index.node 作为二进制插件载入并停止执行。
+
+LOAD_AS_DIRECTORY(X)
+1. 如果 X/package.json 是一个文件,
+   a. 解析 X/package.json, 并查找 "main" 字段。
+   b. let M = X + (json main 字段)
+   c. LOAD_AS_FILE(M)
+   d. LOAD_INDEX(M)
+2. LOAD_INDEX(X)
+
+LOAD_NODE_MODULES(X, START)
+1. let DIRS=NODE_MODULES_PATHS(START)
+2. for each DIR in DIRS:
+   a. LOAD_AS_FILE(DIR/X)
+   b. LOAD_AS_DIRECTORY(DIR/X)
+
+NODE_MODULES_PATHS(START)
+1. let PARTS = path split(START)
+2. let I = count of PARTS - 1
+3. let DIRS = []
+4. while I >= 0,
+   a. if PARTS[I] = "node_modules" CONTINUE
+   b. DIR = path join(PARTS[0 .. I] + "node_modules")
+   c. DIRS = DIRS + DIR
+   d. let I = I - 1
+5. return DIRS
+```
+
+> **exports 和 module.exports 的使用**
+>
+> 如果要对外暴露属性或方法，就用 **exports** 就行，要暴露对象(类似class，包含了很多属性和方法)，就用 **module.exports**。
+
+
+
+### Node.js 函数
+
+在 JavaScript中，一个函数可以作为另一个函数的参数。我们可以先定义一个函数，然后传递，也可以在传递参数的地方直接定义函数。
+
+Node.js 中函数的使用与 JavaScript 类似，举例来说，你可以这样做：
+
+```javascript
+function say(word) {
+  console.log(word);
+}
+
+function execute(someFunction, value) {
+  someFunction(value);
+}
+
+execute(say, "Hello");
+```
+
+以上代码中，我们把 say 函数作为 execute 函数的第一个变量进行了传递。这里传递的不是 say 的返回值，而是 say 本身！
+
+这样一来， say 就变成了execute 中的本地变量 someFunction ，execute 可以通过调用 someFunction() （带括号的形式）来使用 say 函数。
+
+当然，因为 say 有一个变量， execute 在调用 someFunction 时可以传递这样一个变量。
+
+#### 匿名函数
+
+我们可以把一个函数作为变量传递。但是我们不一定要绕这个"先定义，再传递"的圈子，我们可以直接在另一个函数的括号中定义和传递这个函数：
+
+```
+function execute(someFunction, value) {
+  someFunction(value);
+}
+
+execute(function(word){ console.log(word) }, "Hello");
+```
+
+我们在 execute 接受第一个参数的地方直接定义了我们准备传递给 execute 的函数。
+
+用这种方式，我们甚至不用给这个函数起名字，这也是为什么它被叫做匿名函数 。
+
+#### 函数传递是如何让HTTP服务器工作的
+
+带着这些知识，我们再来看看我们简约而不简单的HTTP服务器：
+
+```javascript
+var http = require("http");
+
+http.createServer(function(request, response) {
+  response.writeHead(200, {"Content-Type": "text/plain"});
+  response.write("Hello World");
+  response.end();
+}).listen(8888);
+```
+
+现在它看上去应该清晰了很多：我们向 createServer 函数传递了一个匿名函数。
+
+用这样的代码也可以达到同样的目的：
+
+```javascript
+var http = require("http");
+
+function onRequest(request, response) {
+  response.writeHead(200, {"Content-Type": "text/plain"});
+  response.write("Hello World");
+  response.end();
+}
+
+http.createServer(onRequest).listen(8888);
+```
+
 ### Node.js 回调函数
 
 Node.js 异步编程的直接体现就是回调。
@@ -1104,264 +1323,3 @@ EventEmitter 提供了多个属性，如 **on** 和 **emit**。**on** 函数用�
 
 ```
 events.EventEmitter.listenerCount(emitter, eventName) //已废弃，不推荐
-events.emitter.listenerCount(eventName) //推荐
-```
-
-##### 事件
-
-| 序号 | 事件 & 描述                                                  |
-| :--- | :----------------------------------------------------------- |
-| 1    | **newListener** **event** - 字符串，事件名称**listener** - 处理事件函数该事件在添加新监听器时被触发。 |
-| 2    | **removeListener** **event** - 字符串，事件名称**listener** - 处理事件函数从指定监听器数组中删除一个监听器。需要注意的是，此操作将会改变处于被删监听器之后的那些监听器的索引。 |
-
-##### 实例
-
-以下实例通过 connection（连接）事件演示了 EventEmitter 类的应用。
-
-创建 main.js 文件，代码如下：
-
-```
-var events = require('events');
-var eventEmitter = new events.EventEmitter();
-
-// 监听器 #1
-var listener1 = function listener1() {
-   console.log('监听器 listener1 执行。');
-}
-
-// 监听器 #2
-var listener2 = function listener2() {
-  console.log('监听器 listener2 执行。');
-}
-
-// 绑定 connection 事件，处理函数为 listener1 
-eventEmitter.addListener('connection', listener1);
-
-// 绑定 connection 事件，处理函数为 listener2
-eventEmitter.on('connection', listener2);
-
-var eventListeners = eventEmitter.listenerCount('connection');
-console.log(eventListeners + " 个监听器监听连接事件。");
-
-// 处理 connection 事件 
-eventEmitter.emit('connection');
-
-// 移除监绑定的 listener1 函数
-eventEmitter.removeListener('connection', listener1);
-console.log("listener1 不再受监听。");
-
-// 触发连接事件
-eventEmitter.emit('connection');
-
-eventListeners = eventEmitter.listenerCount('connection');
-console.log(eventListeners + " 个监听器监听连接事件。");
-
-console.log("程序执行完毕。");
-```
-
-以上代码，执行结果如下所示：
-
-```
-$ node main.js
-2 个监听器监听连接事件。
-监听器 listener1 执行。
-监听器 listener2 执行。
-listener1 不再受监听。
-监听器 listener2 执行。
-1 个监听器监听连接事件。
-程序执行完毕。
-```
-
-------
-
-#### error 事件
-
-EventEmitter 定义了一个特殊的事件 error，它包含了错误的语义，我们在遇到 异常的时候通常会触发 error 事件。
-
-当 error 被触发时，EventEmitter 规定如果没有响 应的监听器，Node.js 会把它当作异常，退出程序并输出错误信息。
-
-我们一般要为会触发 error 事件的对象设置监听器，避免遇到错误后整个程序崩溃。例如：
-
-```
-var events = require('events'); 
-var emitter = new events.EventEmitter(); 
-emitter.emit('error'); 
-```
-
-运行时会显示以下错误：
-
-```
-node.js:201 
-throw e; // process.nextTick error, or 'error' event on first tick 
-^ 
-Error: Uncaught, unspecified 'error' event. 
-at EventEmitter.emit (events.js:50:15) 
-at Object.<anonymous> (/home/byvoid/error.js:5:9) 
-at Module._compile (module.js:441:26) 
-at Object..js (module.js:459:10) 
-at Module.load (module.js:348:31) 
-at Function._load (module.js:308:12) 
-at Array.0 (module.js:479:10) 
-at EventEmitter._tickCallback (node.js:192:40) 
-```
-
-------
-
-#### 继承 EventEmitter
-
-大多数时候我们不会直接使用 EventEmitter，而是在对象中继承它。包括 fs、net、 http 在内的，只要是支持事件响应的核心模块都是 EventEmitter 的子类。
-
-为什么要这样做呢？原因有两点：
-
-首先，具有某个实体功能的对象实现事件符合语义， 事件的监听和发生应该是一个对象的方法。
-
-其次 JavaScript 的对象机制是基于原型的，支持 部分多重继承，继承 EventEmitter 不会打乱对象原有的继承关系。
-
-
-
-### Node.js模块系统
-
-为了让Node.js的文件可以相互调用，Node.js提供了一个简单的模块系统。
-
-模块是Node.js 应用程序的基本组成部分，文件和模块是一一对应的。换言之，一个 Node.js 文件就是一个模块，这个文件可能是JavaScript 代码、JSON 或者编译过的C/C++ 扩展。
-
-#### 引入模块
-
-在 Node.js 中，引入一个模块非常简单，如下我们创建一个 **main.js** 文件并引入 hello 模块，代码如下:
-
-```javascript
-var hello = require('./hello');
-hello.world();
-```
-
-以上实例中，代码 require('./hello') 引入了当前目录下的 hello.js 文件（./ 为当前目录，node.js 默认后缀为 js）。
-
-Node.js 提供了 exports 和 require 两个对象，其中 exports 是模块公开的接口，require 用于从外部获取一个模块的接口，即所获取模块的 exports 对象。
-
-接下来我们就来创建 hello.js 文件，代码如下：
-
-```javascript
-exports.world = function() {
-  console.log('Hello World');
-}
-```
-
-在以上示例中，hello.js 通过 exports 对象把 world 作为模块的访问接口，在 main.js 中通过 require('./hello') 加载这个模块，然后就可以直接访 问 hello.js 中 exports 对象的成员函数了。
-
-有时候我们只是想把一个对象封装到模块中，格式如下：
-
-```javascript
-module.exports = function() {
-  // ...
-}
-```
-
-例如:
-
-```javascript
-//hello.js 
-function Hello() { 
-    var name; 
-    this.setName = function(thyName) { 
-        name = thyName; 
-    }; 
-    this.sayHello = function() { 
-        console.log('Hello ' + name); 
-    }; 
-}; 
-module.exports = Hello;
-```
-
-这样就可以直接获得这个对象了：
-
-```javascript
-//main.js 
-var Hello = require('./hello'); 
-hello = new Hello(); 
-hello.setName('BYVoid'); 
-hello.sayHello(); 
-```
-
-模块接口的唯一变化是使用 module.exports = Hello 代替了exports.world = function(){}。 在外部引用该模块时，其接口对象就是要输出的 Hello 对象本身，而不是原先的 exports。
-
-#### 服务端的模块放在哪里
-
-也许你已经注意到，我们已经在代码中使用了模块了。像这样：
-
-![](https://www.runoob.com/wp-content/uploads/2014/03/nodejs-require.jpg)
-
-#### 从文件模块缓存中加载
-
-尽管原生模块与文件模块的优先级不同，但是都会优先从文件模块的缓存中加载已经存在的模块。
-
-#### 从原生模块加载
-
-原生模块的优先级仅次于文件模块缓存的优先级。require 方法在解析文件名之后，优先检查模块是否在原生模块列表中。以http模块为例，尽管在目录下存在一个 http/http.js/http.node/http.json 文件，require("http") 都不会从这些文件中加载，而是从原生模块中加载。
-
-原生模块也有一个缓存区，同样也是优先从缓存区加载。如果缓存区没有被加载过，则调用原生模块的加载方式进行加载和执行。
-
-#### 从文件加载
-
-当文件模块缓存中不存在，而且不是原生模块的时候，Node.js 会解析 require 方法传入的参数，并从文件系统中加载实际的文件，加载过程中的包装和编译细节在前一节中已经介绍过，这里我们将详细描述查找文件模块的过程，其中，也有一些细节值得知晓。
-
-require方法接受以下几种参数的传递：
-
-- http、fs、path等，原生模块。
-- ./mod或../mod，相对路径的文件模块。
-- /pathtomodule/mod，绝对路径的文件模块。
-- mod，非原生模块的文件模块。
-
-在路径 Y 下执行 require(X) 语句执行顺序：
-
-```
-1. 如果 X 是内置模块
-   a. 返回内置模块
-   b. 停止执行
-2. 如果 X 以 '/' 开头
-   a. 设置 Y 为文件根路径
-3. 如果 X 以 './' 或 '/' or '../' 开头
-   a. LOAD_AS_FILE(Y + X)
-   b. LOAD_AS_DIRECTORY(Y + X)
-4. LOAD_NODE_MODULES(X, dirname(Y))
-5. 抛出异常 "not found"
-
-LOAD_AS_FILE(X)
-1. 如果 X 是一个文件, 将 X 作为 JavaScript 文本载入并停止执行。
-2. 如果 X.js 是一个文件, 将 X.js 作为 JavaScript 文本载入并停止执行。
-3. 如果 X.json 是一个文件, 解析 X.json 为 JavaScript 对象并停止执行。
-4. 如果 X.node 是一个文件, 将 X.node 作为二进制插件载入并停止执行。
-
-LOAD_INDEX(X)
-1. 如果 X/index.js 是一个文件,  将 X/index.js 作为 JavaScript 文本载入并停止执行。
-2. 如果 X/index.json 是一个文件, 解析 X/index.json 为 JavaScript 对象并停止执行。
-3. 如果 X/index.node 是一个文件,  将 X/index.node 作为二进制插件载入并停止执行。
-
-LOAD_AS_DIRECTORY(X)
-1. 如果 X/package.json 是一个文件,
-   a. 解析 X/package.json, 并查找 "main" 字段。
-   b. let M = X + (json main 字段)
-   c. LOAD_AS_FILE(M)
-   d. LOAD_INDEX(M)
-2. LOAD_INDEX(X)
-
-LOAD_NODE_MODULES(X, START)
-1. let DIRS=NODE_MODULES_PATHS(START)
-2. for each DIR in DIRS:
-   a. LOAD_AS_FILE(DIR/X)
-   b. LOAD_AS_DIRECTORY(DIR/X)
-
-NODE_MODULES_PATHS(START)
-1. let PARTS = path split(START)
-2. let I = count of PARTS - 1
-3. let DIRS = []
-4. while I >= 0,
-   a. if PARTS[I] = "node_modules" CONTINUE
-   b. DIR = path join(PARTS[0 .. I] + "node_modules")
-   c. DIRS = DIRS + DIR
-   d. let I = I - 1
-5. return DIRS
-```
-
-> **exports 和 module.exports 的使用**
->
-> 如果要对外暴露属性或方法，就用 **exports** 就行，要暴露对象(类似class，包含了很多属性和方法)，就用 **module.exports**。
