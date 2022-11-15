@@ -76,6 +76,7 @@ CSS生成工具按需CSS动画：https://animista.net/play <br/>
 CSS生成工具Style：http://jeremyckahn.github.io/stylie/ <br/>
 ElectronJS文档：https://www.electronjs.org/zh/docs/latest <br/>
 
+pyscript：https://mp.weixin.qq.com/s?__biz=MjM5NzM0MjcyMQ==&mid=2650144570&idx=1&sn=e0bce6b9f78f6b24418aba0b5cdd4c8f&chksm=beda245489adad42c2f53106e9c949f033ccddfdeeccabf9db9534a6774cbe338175c15d4505&scene=21#wechat_redirect
 
 设计模式之禅<br/>
 重构改善既有代码的设计<br/>
