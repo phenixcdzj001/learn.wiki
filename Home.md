@@ -13,3 +13,8 @@ Verilog、System Verilog及System c，uvm
 
 <br/>
 https://www.cnblogs.com/mingfan/p/15795693.html
+
+GTM、UTC、时区
+https://zhuanlan.zhihu.com/p/135951778
+https://www.cnblogs.com/aliwa/p/7826668.html
+https://zhuanlan.zhihu.com/p/435892095
