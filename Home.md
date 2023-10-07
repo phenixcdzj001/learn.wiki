@@ -32,3 +32,6 @@ python game：pygame、freegames
 https://zhuanlan.zhihu.com/p/129049724
 
 https://zhuanlan.zhihu.com/p/166126098
+
+Flyway详解：
+https://blog.csdn.net/Jiao1225/article/details/129590660
