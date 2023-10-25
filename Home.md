@@ -35,3 +35,8 @@ https://zhuanlan.zhihu.com/p/166126098
 
 Flyway详解：
 https://blog.csdn.net/Jiao1225/article/details/129590660
+
+
+Python人工智能学习路线：https://zhuanlan.zhihu.com/p/417264238
+
+LangChain实战：大语言模型理解代码库 https://www.51cto.com/article/767215.html
