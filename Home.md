@@ -69,3 +69,25 @@ https://blog.csdn.net/cx776474961/article/details/106537758
 https://juejin.cn/post/7127810938161332232
 
 https://blog.csdn.net/csucsgoat/article/details/116906638
+
+【日志脱敏】
+3 种日志脱敏方案 
+https://blog.csdn.net/JiuQianWan/article/details/127020281
+
+关于实现log4j2日志脱敏的一种方案
+https://blog.csdn.net/lrcxl/article/details/78723756
+
+Springboot中log4j2日志脱敏处理
+https://blog.csdn.net/wuningw/article/details/125178459
+
+一般人不敢动系列之—基于logback的日志“规范”和“脱敏”
+https://zhuanlan.zhihu.com/p/150152475
+
+系统日志中敏感字段掩码处理
+https://blog.csdn.net/u012410733/article/details/106395688
+
+【xss】
+https://www.cnblogs.com/blbl-blog/p/17188558.html
+
+【csrf】
+https://blog.csdn.net/yexudengzhidao/article/details/93527586
